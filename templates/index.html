@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ReadIt Aloud - Text-to-Speech Bookmarklet</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #00E3AA 0%, #00B894 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #00E3AA 0%, #00B894 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 3em;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+
+        .header .subtitle {
+            font-size: 1em;
+            opacity: 0.8;
+        }
+
+        .content {
+            padding: 50px;
+        }
+
+        .demo-section {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .demo-section h2 {
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2em;
+        }
+
+        .url-input-container {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .url-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 1.1em;
+            margin-bottom: 20px;
+            transition: border-color 0.3s ease;
+        }
+
+        .url-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .demo-button {
+            background: linear-gradient(135deg, #00E3AA 0%, #00B894 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .demo-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 227, 170, 0.3);
+        }
+
+        .bookmarklet-section {
+            background: #f8f9fa;
+            padding: 40px;
+            border-radius: 15px;
+            margin-bottom: 40px;
+        }
+
+        .bookmarklet-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .bookmarklet-container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            border: 3px dashed #667eea;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .bookmarklet-link {
+            display: inline-block;
+            background: linear-gradient(135deg, #00E3AA 0%, #00B894 100%);
+            color: white;
+            padding: 15px 25px;
+            text-decoration: none;
+            border-radius: 25px;
+            font-size: 1.1em;
+            font-weight: bold;
+            margin: 10px 0;
+            transition: all 0.3s ease;
+        }
+
+        .bookmarklet-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 227, 170, 0.3);
+        }
+
+        .instructions {
+            text-align: left;
+            margin-top: 30px;
+        }
+
+        .step {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border-left: 4px solid #667eea;
+        }
+
+        .step-number {
+            background: #00E3AA;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 15px;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin: 40px 0;
+        }
+
+        .feature {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            transition: transform 0.3s ease;
+        }
+
+        .feature:hover {
+            transform: translateY(-5px);
+        }
+
+        .feature-icon {
+            font-size: 3em;
+            margin-bottom: 20px;
+        }
+
+        .feature h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .feature p {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+
+            .header {
+                padding: 30px 20px;
+            }
+
+            .header h1 {
+                font-size: 2.5em;
+            }
+
+            .content {
+                padding: 30px 20px;
+            }
+
+            .features {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎧 ReadIt Aloud</h1>
+            <p>AI-Powered Text-to-Speech for Any Website</p>
+            <div class="subtitle">🤖 Powered by Telnyx AI TTS API</div>
+        </div>
+
+        <div class="content">
+            <div class="demo-section">
+                <h2>📖 Try It Now</h2>
+                <div class="url-input-container">
+                    <input
+                        type="url"
+                        class="url-input"
+                        id="demo-url"
+                        placeholder="Paste any article URL (e.g., https://medium.com/article, news site, blog post...)"
+                        value=""
+                    >
+                    <button class="demo-button" onclick="testURL()">
+                        🎵 Convert to Audio
+                    </button>
+                </div>
+                <p style="color: #666; font-size: 0.9em;">
+                    Try with any website: Medium articles, news sites, blogs, documentation
+                </p>
+            </div>
+
+            <div class="bookmarklet-section">
+                <h2>🔖 Install ReadIt Aloud Bookmarklet</h2>
+                <p style="text-align: center; color: #666; margin-bottom: 20px;">
+                    Drag this button to your bookmarks bar, then click it on any article to instantly listen!
+                </p>
+
+                <div class="bookmarklet-container">
+                    <a href="javascript:(function(){alert('Testing ReadIt Aloud...'); var url=window.location.href; window.open('http://localhost:5002/read?url='+encodeURIComponent(url),'readit','width=520,height=600');})();" class="bookmarklet-link">
+                        🎧 ReadIt Aloud
+                    </a>
+                    <p style="margin-top: 15px; color: #666; font-size: 0.9em;">
+                        ← Drag this to your bookmarks bar
+                    </p>
+                </div>
+
+                <div class="instructions">
+                    <div class="step">
+                        <span class="step-number">1</span>
+                        <strong>Drag the button above</strong> to your browser's bookmarks bar (make sure bookmarks bar is visible - press Cmd+Shift+B on Mac or Ctrl+Shift+B on Windows)
+                    </div>
+                    <div class="step">
+                        <span class="step-number">2</span>
+                        <strong>Navigate to any article</strong> you want to listen to (news sites, blogs, Medium, etc.)
+                    </div>
+                    <div class="step">
+                        <span class="step-number">3</span>
+                        <strong>Click the bookmarklet</strong> in your bookmarks bar - you should see "Testing ReadIt Aloud..." alert
+                    </div>
+                    <div class="step">
+                        <span class="step-number">4</span>
+                        <strong>Listen & enjoy!</strong> The audio will stream in real-time with professional quality voice
+                    </div>
+
+                    <div style="background: #fff3cd; padding: 15px; border-radius: 8px; margin-top: 20px; border-left: 4px solid #ffc107;">
+                        <strong>🔧 Troubleshooting:</strong><br>
+                        • If nothing happens: Make sure your Flask app is running on localhost:5002<br>
+                        • If you see security errors: Your browser may block bookmarklets on some sites<br>
+                        • If popup is blocked: Allow popups for the website you're on<br>
+                        • Test on simple sites like Wikipedia or news articles first
+                    </div>
+                </div>
+            </div>
+
+            <div class="features">
+                <div class="feature">
+                    <div class="feature-icon">⚡</div>
+                    <h3>Instant Conversion</h3>
+                    <p>Click the bookmarklet on any webpage and get instant high-quality audio playback</p>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">🎯</div>
+                    <h3>Smart Extraction</h3>
+                    <p>Automatically detects and extracts main article content, skipping ads and navigation</p>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">🎵</div>
+                    <h3>Premium Voice</h3>
+                    <p>Powered by Telnyx's high-quality TTS API with natural-sounding voices</p>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">📱</div>
+                    <h3>Works Everywhere</h3>
+                    <p>Compatible with news sites, blogs, Medium, documentation, and any text-heavy website</p>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">🔊</div>
+                    <h3>Real-time Streaming</h3>
+                    <p>Audio streams as it's generated - no waiting for large files to download</p>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">🎛️</div>
+                    <h3>Full Control</h3>
+                    <p>Standard audio controls: play, pause, seek, volume, and keyboard shortcuts</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function testURL() {
+            const url = document.getElementById('demo-url').value.trim();
+
+            if (!url) {
+                alert('Please enter a URL to test');
+                return;
+            }
+
+            // Validate URL
+            try {
+                new URL(url);
+            } catch {
+                alert('Please enter a valid URL (including http:// or https://)');
+                return;
+            }
+
+            console.log('Testing URL:', url);
+
+            // Open reader with URL
+            const readerUrl = `/read?url=${encodeURIComponent(url)}`;
+            window.open(readerUrl, '_blank', 'width=900,height=700,scrollbars=yes,resizable=yes');
+        }
+
+        // Add some sample URLs for testing
+        window.addEventListener('load', () => {
+            const sampleUrls = [
+                'https://medium.com/@example/sample-article',
+                'https://techcrunch.com/latest-article',
+                'https://www.bbc.com/news/technology',
+                'https://blog.openai.com/latest-post'
+            ];
+
+            const input = document.getElementById('demo-url');
+            input.placeholder = 'Paste any article URL (e.g., Medium, news sites, blogs, documentation...)';
+        });
+
+        // Enter key support
+        document.getElementById('demo-url').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                testURL();
+            }
+        });
+    </script>
+</body>
+</html>
